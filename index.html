@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Group Finder – UFS Qwaqwa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Find a study group</h1>
+    <p>UFS Qwaqwa Campus. Search for your module, or start a group of your own.</p>
+  </header>
+
+  <main>
+    <details class="create" id="createBox">
+      <summary>Start a new group</summary>
+      <form id="groupForm">
+        <label>
+          Module name or code
+          <input type="text" id="moduleInput" list="moduleSuggestions" maxlength="60" required placeholder="e.g. Business Management">
+          <datalist id="moduleSuggestions"></datalist>
+        </label>
+        <label>
+          Day
+          <select id="dayInput" required>
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+            <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+          </select>
+        </label>
+        <label>
+          Time
+          <input type="time" id="timeInput" required value="16:00">
+        </label>
+        <label>
+          How
+          <select id="modeInput">
+            <option>In person</option>
+            <option>Online</option>
+          </select>
+        </label>
+        <label>
+          Where (place, or link/app for online)
+          <input type="text" id="placeInput" maxlength="80" required placeholder="e.g. Library study room">
+        </label>
+        <label>
+          Spots available
+          <input type="number" id="spotsInput" min="1" max="30" value="5" required>
+        </label>
+        <label class="wide">
+          Group invite link (WhatsApp, Teams, or Meet)
+          <span class="row">
+            <input type="text" id="linkInput" maxlength="400" required placeholder="Paste the link here">
+            <button type="button" id="pasteBtn" class="secondary">Paste</button>
+          </span>
+          <small>In WhatsApp: open your group, tap the group name, then Invite via link, then Copy link. Come back here and tap Paste. Pasting the whole message or just the code after the last slash also works.</small>
+        </label>
+        <button type="submit">Create group</button>
+      </form>
+    </details>
+
+    <section class="filters" aria-label="Filters">
+      <label>
+        Search
+        <input type="search" id="search" placeholder="Module name or keyword">
+      </label>
+      <label>
+        Module
+        <select id="moduleFilter"></select>
+      </label>
+      <label>
+        How
+        <select id="modeFilter">
+          <option value="all">In person or online</option>
+          <option value="In person">In person</option>
+          <option value="Online">Online</option>
+        </select>
+      </label>
+    </section>
+
+    <p id="count" aria-live="polite"></p>
+    <section id="groups" class="groups"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
