@@ -132,6 +132,7 @@ function refreshModules() {
 
 function joinMarkup(g) {
   const link = safeLink(g.contact_link);
+  if (getMyTokens()[g.id]) return "";
   if (g.spots === 0) return "";
   if (!link) return `<p class="no-link">No invite link added for this group.</p>`;
   return `<a class="join" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Join group</a>`;
