@@ -16,12 +16,18 @@
     <details class="create" id="createBox">
       <summary>Start a new group</summary>
       <form id="groupForm">
-        <label for="nameInput">Group name</label>
-        <input type="text" id="nameInput" maxlength="40" required placeholder="e.g. Database Night Owls">
         <label>
-          Module name or code
-          <input type="text" id="moduleInput" list="moduleSuggestions" maxlength="60" required placeholder="e.g. Business Management">
-          <datalist id="moduleSuggestions"></datalist>
+            Group name
+            <input type="text" id="nameInput" maxlength="40" required placeholder="e.g. Database Night Owls">
+        </label>
+        <label>
+            Module code
+            <input type="text" id="codeInput" minlength="4" maxlength="12" required placeholder="e.g. MATM1644">
+        </label>
+        <label>
+            Module name
+            <input type="text" id="moduleInput" list="moduleSuggestions" maxlength="60" required placeholder="e.g. Mathematics">
+            <datalist id="moduleSuggestions"></datalist>
         </label>
         <label>
           Day
@@ -41,16 +47,16 @@
             <option>Online</option>
           </select>
         </label>
-        <label>
-          Where (place, or link/app for online)
-          <input type="text" id="placeInput" maxlength="80" required placeholder="e.g. Library study room">
+        <label id="placeField">
+            Where
+            <input type="text" id="placeInput" maxlength="80" required placeholder="e.g. Library study room">
         </label>
         <label>
           Spots available
           <input type="number" id="spotsInput" min="1" max="30" value="5" required>
         </label>
         <label class="wide">
-          Group invite link (WhatsApp, Teams, or Meet)
+          Group invite link (WhatsApp, Telegram, Teams, Meet, Zoom...)
           <span class="row">
             <input type="text" id="linkInput" maxlength="400" required placeholder="Paste the link here">
             <button type="button" id="pasteBtn" class="secondary">Paste</button>
@@ -64,7 +70,7 @@
     <section class="filters" aria-label="Filters">
       <label>
         Search
-        <input type="search" id="search" placeholder="Module name or keyword">
+        <input type="search" id="search" placeholder="Module name, code or keyword">
       </label>
       <label>
         Module

@@ -60,6 +60,22 @@ function cleanModule(text) {
 function sameModule(a, b) {
   return a.toLowerCase() === b.toLowerCase();
 }
+// Module codes: no spaces, capital letters (so "matm 1644" becomes "MATM1644")
+function cleanCode(text) {
+  return text.replace(/\s+/g, "").toUpperCase();
+}
+
+// What to show for a module: "MATM1644 – Mathematics"
+function moduleLabel(g) {
+  return g.module_code ? `${g.module_code} – ${g.module}` : g.module;
+}
+
+// Search matches the group name, module code, module name, place or day
+function matchesSearch(g, text) {
+  if (text === "") return true;
+  const hay = `${g.name || ""} ${g.module_code || ""} ${g.module} ${g.place} ${g.day}`.toLowerCase();
+  return hay.includes(text) || hay.replace(/\s+/g, "").includes(text.replace(/\s+/g, ""));
+}
 // Turn the secret code into a scrambled version for the database
 async function sha256Hex(text) {
   const bytes = new TextEncoder().encode(text);
@@ -128,12 +144,15 @@ async function loadGroups() {
 
 // Build the module dropdown and form suggestions from what students have entered
 function refreshModules() {
-  const seen = new Map();
+  const labels = new Map();
+  const names = new Map();
   groups.forEach(g => {
-    const key = g.module.toLowerCase();
-    if (!seen.has(key)) seen.set(key, g.module);
+    const label = moduleLabel(g);
+    if (!labels.has(label.toLowerCase())) labels.set(label.toLowerCase(), label);
+    if (!names.has(g.module.toLowerCase())) names.set(g.module.toLowerCase(), g.module);
   });
-  const modules = [...seen.values()].sort((a, b) => a.localeCompare(b));
+  const modules = [...labels.values()].sort((a, b) => a.localeCompare(b));
+  const nameList = [...names.values()].sort((a, b) => a.localeCompare(b));
 
   const current = moduleFilter.value;
   moduleFilter.innerHTML =
@@ -141,7 +160,7 @@ function refreshModules() {
     modules.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
   moduleFilter.value = modules.some(m => sameModule(m, current)) ? current : "all";
 
-  suggestions.innerHTML = modules.map(m => `<option value="${escapeHTML(m)}"></option>`).join("");
+  suggestions.innerHTML = nameList.map(m => `<option value="${escapeHTML(m)}"></option>`).join("");
 }
 
 function joinMarkup(g) {
@@ -175,10 +194,10 @@ function render() {
   const modeChoice = modeFilter.value;
 
   const results = groups.filter(g =>
-    (moduleChoice === "all" || sameModule(g.module, moduleChoice)) &&
-    (modeChoice === "all" || g.mode === modeChoice) &&
-    (text === "" || `${g.module} ${g.place} ${g.day}`.toLowerCase().includes(text))
-  );
+  (moduleChoice === "all" || sameModule(moduleLabel(g), moduleChoice)) &&
+  (modeChoice === "all" || g.mode === modeChoice) &&
+  matchesSearch(g, text)
+ );
 
   count.textContent = `${results.length} group${results.length === 1 ? "" : "s"} found`;
 
@@ -187,10 +206,11 @@ function render() {
     return;
   }
 
-  list.innerHTML = results.map(g => `
+   list.innerHTML = results.map(g => `
     <article class="group">
-      <h2>${escapeHTML(g.module)}</h2>
+      <h2>${escapeHTML(g.name || g.module)}</h2>
       <dl>
+        <dt>Module</dt><dd>${escapeHTML(moduleLabel(g))}</dd>
         <dt>When</dt><dd>${escapeHTML(g.day)}, ${escapeHTML(g.time)}</dd>
         <dt>Where</dt><dd>${escapeHTML(g.place)}</dd>
         <dt>How</dt><dd>${escapeHTML(g.mode)}</dd>
@@ -200,7 +220,6 @@ function render() {
       </p>
       ${joinMarkup(g)}
       ${deleteMarkup(g)}
-    </article>
     </article>
   `).join("");
 }
@@ -214,8 +233,10 @@ form.addEventListener("submit", async event => {
   }
 
   const moduleName = cleanModule(document.getElementById("moduleInput").value);
-  const place = document.getElementById("placeInput").value.trim();
-  if (!moduleName || !place) return;
+  const moduleCode = cleanCode(document.getElementById("codeInput").value);
+  const isOnline = document.getElementById("modeInput").value.toLowerCase() === "online";
+  const place = isOnline ? "Online" : document.getElementById("placeInput").value.trim();
+  if (!moduleName || !moduleCode || !place) return;
 
   const link = extractLink(document.getElementById("linkInput").value);
   if (!link) {
@@ -224,12 +245,15 @@ form.addEventListener("submit", async event => {
   }
 
   // Reuse the spelling already in the list, so modules don't split in two
-  const existing = groups.find(g => sameModule(g.module, moduleName));
+  const existing = groups.find(g => g.module_code && g.module_code.toLowerCase() === moduleCode.toLowerCase())
+  || groups.find(g => sameModule(g.module, moduleName));
   const token = crypto.randomUUID();
   const ownerHash = await sha256Hex(token);
 
   const newGroup = {
     module: existing ? existing.module : moduleName,
+    module: existing ? existing.module : moduleName,
+    module_code: moduleCode,
     day: document.getElementById("dayInput").value,
     time: document.getElementById("timeInput").value,
     place: place,
@@ -381,6 +405,21 @@ list.addEventListener("click", async event => {
 
   await loadGroups();
 });
+// Hide the "Where" box when the group is online
+const modeInput  = document.getElementById("modeInput");
+const placeField = document.getElementById("placeField");
+const placeInput = document.getElementById("placeInput");
+
+function updatePlaceField() {
+  const online = modeInput.value.toLowerCase() === "online";
+  placeField.hidden = online;
+  placeInput.required = !online;
+  if (online) placeInput.value = "";
+}
+
+modeInput.addEventListener("change", updatePlaceField);
+form.addEventListener("reset", () => setTimeout(updatePlaceField, 0));
+updatePlaceField();
 
 
 [searchInput, moduleFilter, modeFilter].forEach(el => el.addEventListener("input", render));

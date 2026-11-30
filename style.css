@@ -191,4 +191,5 @@ button.secondary:hover { background: var(--paper); }
   flex: 1;
   min-width: 200px;
 }
+[hidden] { display: none !important; }
 .owner-row button:hover { background: #1b2a4a; color: #fff; }
