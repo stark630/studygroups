@@ -185,4 +185,10 @@ button.secondary:hover { background: var(--paper); }
   font: inherit;
   cursor: pointer;
 }
+.link-row { margin: 8px 0; }
+.owner-row .link-input {
+  width: auto;
+  flex: 1;
+  min-width: 200px;
+}
 .owner-row button:hover { background: #1b2a4a; color: #fff; }

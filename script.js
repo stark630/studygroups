@@ -148,6 +148,10 @@ function deleteMarkup(g) {
         <button type="button" class="save-spots" data-id="${id}">Update spots</button>
         <button type="button" class="mark-full" data-id="${id}">Mark as full</button>
       </div>
+      <div class="owner-row link-row">
+        <input type="text" class="link-input" value="${escapeHTML(g.contact_link || "")}" placeholder="Paste new invite link" aria-label="Invite link">
+        <button type="button" class="save-link" data-id="${id}">Update link</button>
+      </div>
       <button type="button" class="delete" data-id="${id}">Delete my group</button>
     </div>`;
 }
@@ -305,7 +309,7 @@ list.addEventListener("click", async event => {
 
   let spots = 0;
   if (saveBtn) {
-    const box = button.closest(".owner-tools").querySelector("input");
+    const box = button.closest(".owner-tools").querySelector('input[type=number"]');
     spots = parseInt(box.value, 10);
     if (isNaN(spots) || spots < 0) {
       alert("Please enter a number that is 0 or more.");
@@ -324,6 +328,39 @@ list.addEventListener("click", async event => {
   if (error || data !== true) {
     console.error(error);
     alert("Could not update the group. Error: " + ((error && error.message) || "not allowed"));
+    button.disabled = false;
+    return;
+  }
+
+  await loadGroups();
+});
+// Let the creator change the invite link
+list.addEventListener("click", async event => {
+  const button = event.target.closest(".save-link");
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const token = getMyTokens()[id];
+  if (!token) return;
+
+  const box = button.closest(".owner-tools").querySelector(".link-input");
+  const link = extractLink(box.value);
+  if (!link) {
+    alert("That doesn't look like an invite link. In WhatsApp, use Invite via link, then Copy link, and paste it here.");
+    return;
+  }
+
+  button.disabled = true;
+
+  const { data, error } = await db.rpc("update_link", {
+    p_id: String(id),
+    p_token: token,
+    p_link: link
+  });
+
+  if (error || data !== true) {
+    console.error(error);
+    alert("Could not update the link. Error: " + ((error && error.message) || "not allowed"));
     button.disabled = false;
     return;
   }
