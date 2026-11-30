@@ -23,7 +23,7 @@ function escapeHTML(text) {
 function safeLink(text) {
   try {
     const url = new URL(String(text || "").trim());
-    return url.protocol === "https:" ? url.href : null;
+    return (url.protocol === "https:" || url.protocol === "http:") ? url.href : null;
   } catch (e) {
     return null;
   }
@@ -33,9 +33,23 @@ function safeLink(text) {
 // the link, the whole WhatsApp message, or just the code after the last slash
 function extractLink(text) {
   const raw = String(text || "").trim();
-  const found = raw.match(/https:\/\/[^\s]+/i);
-  if (found) return safeLink(found[0]);
+  if (!raw) return null;
+
+  const trim = t => t.replace(/[.,;:!?)]+$/, "");
+
+  // 1. A full link starting with http:// or https://
+  const found = raw.match(/https?:\/\/[^\s]+/i);
+  if (found) return safeLink(trim(found[0]));
+
+  // 2. Just the WhatsApp code after the last slash
   if (/^[A-Za-z0-9]{15,30}$/.test(raw)) return "https://chat.whatsapp.com/" + raw;
+
+  // 3. A link missing https://, like t.me/mygroup or discord.gg/abc123
+  const token = raw.split(/\s+/).find(t =>
+    /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(trim(t)) && !t.includes("@")
+  );
+  if (token) return safeLink("https://" + trim(token));
+
   return null;
 }
 
@@ -205,7 +219,7 @@ form.addEventListener("submit", async event => {
 
   const link = extractLink(document.getElementById("linkInput").value);
   if (!link) {
-    alert("That doesn't look like an invite link. In WhatsApp, use Invite via link, then Copy link, and paste it here.");
+    alert("That doesn't look like a link. Paste the full link, for example from WhatsApp, Telegram, Discord, Zoom or Google Meet.");
     return;
   }
 
@@ -346,7 +360,7 @@ list.addEventListener("click", async event => {
   const box = button.closest(".owner-tools").querySelector(".link-input");
   const link = extractLink(box.value);
   if (!link) {
-    alert("That doesn't look like an invite link. In WhatsApp, use Invite via link, then Copy link, and paste it here.");
+    alert("That doesn't look like a link. Paste the full link, for example from WhatsApp, Telegram, Discord, Zoom or Google Meet.");
     return;
   }
 
